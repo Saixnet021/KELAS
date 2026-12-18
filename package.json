@@ -11,9 +11,10 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.41.7",
-	"@astrojs/vercel": "^12.0.2",
+    "@astrojs/vercel": "^12.0.2",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.1.6",
+    "firebase": "^13.5.1",
     "sharp": "^0.35.3",
     "tailwindcss": "^4.3.3"
   }
