@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+export const prerender = false;
+import Catalogo from '../components/Catalogo.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+import {
+	brandName,
+	facebookUrl,
+	instagramUrl,
+	slogan,
+	whatsappBaseUrl,
+	whatsappDefaultMessage,
+} from '../data/contacto';
+
+const whatsappLink = `${whatsappBaseUrl}?text=${encodeURIComponent(whatsappDefaultMessage)}`;
+---
+
+<BaseLayout
+	title={`${brandName} | ${slogan}`}
+	description="Pastelería familiar de tortas, postres y bocaditos hechos con cariño. Pide por WhatsApp desde cualquier celular."
+>
+	<nav class="site-nav section-shell soft-card fixed left-1/2 top-2 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 items-center justify-between rounded-2xl px-3 py-2 sm:top-4 sm:px-5">
+			<a href="#inicio" class="flex items-center gap-2 text-sm font-extrabold text-[#513725]"><img src="/images/kela.png" alt="" class="h-9 w-9 rounded-full object-cover" width="36" height="36">Kela's</a>
+			<button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+			<div id="nav-links" class="site-nav-links">
+			<a href="#inicio" class="rounded-full px-4 py-2 text-sm font-semibold text-[#7b4b21] transition hover:bg-[#f8c8dc]/40">Inicio</a>
+			<a href="#catalogo" class="rounded-full px-4 py-2 text-sm font-semibold text-[#7b4b21] transition hover:bg-[#f8c8dc]/40">Catálogo</a>
+			<a href="#nosotros" class="rounded-full px-4 py-2 text-sm font-semibold text-[#7b4b21] transition hover:bg-[#f8c8dc]/40">Nosotros</a>
+			<a href="#contacto" class="rounded-full px-4 py-2 text-sm font-semibold text-[#7b4b21] transition hover:bg-[#f8c8dc]/40">Contacto</a>
+			<a href="/admin" class="nav-login-link">Iniciar sesión</a>
+			</div>
+	</nav>
+	<header id="inicio" class="mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+
+		<div class="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+			<div class="mx-auto max-w-2xl text-center lg:text-left">
+				<img src="/images/kela.png" alt="Logo de Pastelería Kela's" class="mx-auto h-28 w-28 rounded-full object-cover lg:mx-0" width="112" height="112" decoding="async" />
+				<p class="mt-6 text-sm font-bold uppercase tracking-[0.35em] text-[#b87333]">{slogan}</p>
+				<h1 class="script-font mt-4 text-5xl leading-none text-[#7b4b21] sm:text-6xl lg:text-7xl">Pastelería Kela's</h1>
+				<p class="mt-5 text-lg leading-8 text-[#5f4a3d] sm:text-xl">
+					Endulzamos tus momentos especiales con tortas, postres y bocaditos hechos con cariño familiar.
+				</p>
+				<div class="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
+					<a href={whatsappLink} target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center rounded-full bg-[#25d366] px-8 py-4 text-lg font-black text-white shadow-xl shadow-emerald-900/10 transition hover:scale-[1.02] sm:w-auto">
+						Pedir por WhatsApp
+					</a>
+					<a href="#catalogo" class="inline-flex w-full items-center justify-center rounded-full border border-[#e7c08f] bg-white/80 px-8 py-4 text-lg font-bold text-[#7b4b21] transition hover:border-[#b87333] hover:text-[#b87333] sm:w-auto">
+						Ver catálogo
+					</a>
+				</div>
+			</div>
+
+			<div class="section-shell soft-card relative mx-auto w-full max-w-xl overflow-hidden rounded-[2rem] p-4">
+				<div class="relative rounded-[1.5rem] bg-white p-4 text-center">
+					<img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1000&q=85" alt="Torta de celebración, fotografía de muestra" class="mx-auto h-64 w-full max-w-sm rounded-2xl object-cover" width="1000" height="700" fetchpriority="high" />
+					<div class="mt-5 grid grid-cols-3 gap-3 text-left text-sm">
+						<div class="rounded-2xl bg-[#f8c8dc]/35 p-4">
+							<p class="font-black text-[#7b4b21]">Tortas</p>
+							<p class="mt-1 text-[#5f4a3d]">Para cumpleaños y eventos.</p>
+						</div>
+						<div class="rounded-2xl bg-[#f6eadf] p-4">
+							<p class="font-black text-[#7b4b21]">Postres</p>
+							<p class="mt-1 text-[#5f4a3d]">Dulces para compartir.</p>
+						</div>
+						<div class="rounded-2xl bg-[#ffe7c2] p-4">
+							<p class="font-black text-[#7b4b21]">Bocaditos</p>
+							<p class="mt-1 text-[#5f4a3d]">Detalles para mesa dulce.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</header>
+
+	<Catalogo />
+
+	<section id="nosotros" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+		<div class="section-shell soft-card grid items-center gap-6 overflow-hidden rounded-[2rem] p-4 sm:gap-10 sm:p-8 lg:grid-cols-2 lg:p-10">
+			<div class="order-2 lg:order-1">
+				<p class="eyebrow">Hecho en familia</p>
+				<h2 class="mt-3 text-3xl font-black text-[#34241f] sm:text-4xl">Dulces momentos, preparados con cariño</h2>
+				<p class="mt-5 text-base leading-7 text-[#74645b]">En Kela's cada pedido empieza en casa, con recetas cuidadas y el gusto de acompañar tus celebraciones. Preparamos tortas, postres y bocaditos pensando en compartir algo rico y especial.</p>
+				<p class="mt-4 text-base leading-7 text-[#74645b]">Nos tomamos el tiempo para cuidar el sabor, la presentación y esos detalles que hacen que cada mesa se sienta única.</p>
+				<a href="#catalogo" class="mt-6 inline-flex rounded-full bg-[#79513b] px-6 py-3 font-bold text-white transition hover:bg-[#5f3b29]">Conoce el catálogo</a>
+			</div>
+			<figure class="order-1 overflow-hidden rounded-[1.5rem] bg-[#f3eee9] lg:order-2">
+				<img src="https://thepastryproject.co/cdn/shop/files/cake_3.jpg?v=1697049741" alt="Pastelera decorando una torta artesanal" loading="lazy" decoding="async" class="h-64 w-full object-cover sm:h-80" />
+				<figcaption class="px-4 py-3 text-sm text-[#74645b]">Cada torta se prepara y decora con dedicación.</figcaption>
+			</figure>
+		</div>
+	</section>
+
+	<section id="contacto" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+		<div class="section-shell soft-card rounded-[2rem] p-5 sm:p-8 lg:p-10">
+			<div class="mx-auto max-w-2xl text-center">
+				<p class="text-sm font-semibold uppercase tracking-[0.3em] text-[#b87333]">Contacto</p>
+				<h2 class="mt-3 text-3xl font-black text-[#41261a] sm:text-4xl">Haz tu pedido por WhatsApp o redes</h2>
+				<p class="mt-4 text-base leading-7 text-[#5f4a3d]">Escríbenos para cotizar tortas personalizadas, mesas dulces y bocaditos para tu ocasión especial.</p>
+			</div>
+
+			<div class="mt-8 grid gap-4 md:grid-cols-3">
+				<a href={whatsappLink} target="_blank" rel="noopener noreferrer" class="rounded-[1.5rem] bg-[#25d366] px-6 py-5 text-center font-black text-white shadow-lg transition hover:scale-[1.01]">
+					Pedir por WhatsApp
+				</a>
+				<a href={instagramUrl} target="_blank" rel="noopener noreferrer" class="rounded-[1.5rem] bg-white px-6 py-5 text-center font-bold text-[#7b4b21] shadow-sm transition hover:border-[#b87333] hover:text-[#b87333]">
+					@Pasteleria_kela
+				</a>
+				<a href={facebookUrl} target="_blank" rel="noopener noreferrer" class="rounded-[1.5rem] bg-white px-6 py-5 text-center font-bold text-[#7b4b21] shadow-sm transition hover:border-[#b87333] hover:text-[#b87333]">
+					Erlinda Bautista N
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<footer class="border-t border-[#e8cbb1]/70 bg-white/50 py-8">
+		<div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 text-center text-sm text-[#6a5648] sm:px-6 lg:px-8">
+			<p class="font-semibold text-[#41261a]">{brandName}</p>
+			<p>Copyright © {new Date().getFullYear()} {brandName}. Todos los derechos reservados.</p>
+			<div class="flex flex-wrap items-center justify-center gap-4 font-semibold text-[#7b4b21]">
+				<a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a>
+				<a href={facebookUrl} target="_blank" rel="noopener noreferrer">Facebook</a>
+				<a href={whatsappLink} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+			</div>
+			<a href="/admin" class="text-xs text-[#8a7c72]">Administrar catálogo</a>
+		</div>
+	</footer>
+
+	<FloatingWhatsApp />
+	<script is:inline>
+		const navToggle = document.querySelector('#nav-toggle');
+		const navLinks = document.querySelector('#nav-links');
+		navToggle?.addEventListener('click', () => {
+			const open = navToggle.getAttribute('aria-expanded') !== 'true';
+			navToggle.setAttribute('aria-expanded', String(open));
+			navToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+			navLinks?.classList.toggle('is-open', open);
+		});
+		navLinks?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+			navToggle?.setAttribute('aria-expanded', 'false');
+			navToggle?.setAttribute('aria-label', 'Abrir menú');
+			navLinks.classList.remove('is-open');
+		}));
+	</script>
+</BaseLayout>

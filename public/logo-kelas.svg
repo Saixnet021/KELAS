@@ -1,0 +1,22 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(120 80) rotate(90) scale(110)">
+      <stop stop-color="#FFF7FA"/>
+      <stop offset="1" stop-color="#F8C8DC"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="70" y1="65" x2="170" y2="175" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B87333"/>
+      <stop offset="1" stop-color="#7B4B21"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="112" fill="url(#bg)"/>
+  <circle cx="120" cy="120" r="96" fill="#FFFDFB" stroke="#B87333" stroke-width="6" stroke-dasharray="2 12"/>
+  <circle cx="120" cy="120" r="70" fill="#FFF5E9" stroke="#F0D4B0" stroke-width="3"/>
+  <path d="M83 143c13-32 27-48 37-48 10 0 19 13 22 24 6-10 16-17 27-17 13 0 21 14 21 33" stroke="url(#accent)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M96 105c10 2 16 7 20 15M145 114c-4 12-14 22-27 28" stroke="#F3A6BE" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="78" cy="78" r="4" fill="#F3A6BE"/>
+  <circle cx="168" cy="74" r="4" fill="#F3A6BE"/>
+  <circle cx="167" cy="165" r="4" fill="#F3A6BE"/>
+  <circle cx="76" cy="162" r="4" fill="#F3A6BE"/>
+  <text x="120" y="195" text-anchor="middle" fill="#7B4B21" font-family="Georgia, serif" font-size="24" font-weight="700">Kela's</text>
+</svg>

@@ -1,26 +1,16 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import starlight from '@astrojs/starlight';
+
+import tailwindcss from '@tailwindcss/vite';
+
+const vercel = await import('@astrojs/vercel').then((module) => module.default).catch(() => undefined);
 
 // https://astro.build/config
 export default defineConfig({
-	integrations: [
-		starlight({
-			title: 'My Docs',
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
-			sidebar: [
-				{
-					label: 'Guides',
-					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
-					],
-				},
-				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
-				},
-			],
-		}),
-	],
+	output: 'server',
+	adapter: vercel?.({ isr: { expiration: 60 * 60, exclude: ['/admin'] } }),
+	integrations: [],
+	vite: {
+		plugins: [tailwindcss()],
+	},
 });

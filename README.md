@@ -1,49 +1,20 @@
-# Starlight Starter Kit: Basics
+# Pastelería Kela's
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+Sitio de catálogo hecho con Astro, Tailwind y Firebase. La portada usa ISR en Vercel (caducidad de una hora) y carga el catálogo desde Firebase Realtime Database durante la regeneración. Cada producto puede incluir varias fotos alojadas en Cloudinary.
 
-```
-npm create astro@latest -- --template starlight
-```
+## Desarrollo
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro + Starlight project, you'll see the following folders and files:
-
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+```sh
+npm install
+npm run dev
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+## Producción en Vercel
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+Conecta este repositorio a Vercel y usa `npm run build` como comando de construcción. El adaptador `@astrojs/vercel` configura las rutas para ISR; `/admin` es estática y su sesión se maneja en el navegador con Firebase Authentication.
 
-Static assets, like favicons, can be placed in the `public/` directory.
+## Firebase y Cloudinary
 
-## 🧞 Commands
+Antes de usar el panel, desplegar las Cloud Functions y reglas y cargar el PIN inicial y productos de ejemplo. Sigue [FIREBASE-SETUP.md](./FIREBASE-SETUP.md). El panel está en `/admin`.
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+No guardes claves de Cloudinary en el repositorio. La clave y el secreto van como secretos de Firebase; el script local de importación los solicita en la terminal.

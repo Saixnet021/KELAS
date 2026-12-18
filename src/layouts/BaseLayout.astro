@@ -1,0 +1,25 @@
+---
+const {
+	title = "Pastelería Kela's",
+	description = 'Pastelería familiar de tortas, postres y bocaditos con sabor artesanal y atención por WhatsApp.',
+} = Astro.props;
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#fffdfb" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		<title>{title}</title>
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

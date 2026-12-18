@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+export const prerender = true;
+---
+<BaseLayout title="Administrar catálogo | Kela's" description="Panel privado para administrar los productos de Pastelería Kela's.">
+	<main class="mx-auto min-h-screen max-w-5xl px-4 py-8 sm:px-6">
+		<a href="/" class="inline-flex items-center gap-2 text-sm font-semibold text-[#80583f]">← Volver a la tienda</a>
+		<header class="my-8 flex items-center gap-4"><img src="/images/kela.png" alt="Kela's" class="h-16 w-16 rounded-full object-cover"><div><p class="eyebrow">Panel privado</p><h1 class="text-3xl font-black text-[#34241f]">Tu catálogo</h1></div></header>
+		<section id="login-panel" class="admin-panel mx-auto max-w-lg p-6 sm:p-8">
+			<h2 class="text-xl font-bold">Ingresar al catálogo</h2><p class="mt-2 text-sm text-[#74645b]">Escribe tu PIN de administrador para continuar.</p>
+			<form id="login-form" class="mt-6 grid gap-4"><label class="admin-label">PIN de 6 dígitos<input required type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" class="admin-input pin-input" aria-label="PIN de seis dígitos"></label><button type="submit" class="admin-submit">Entrar</button><p id="login-message" class="text-sm" role="status"></p></form>
+		</section>
+		<section id="admin-panel" class="hidden">
+			<div class="admin-panel mb-6 flex flex-wrap items-center justify-between gap-4 p-5"><div><h2 class="font-bold">Productos publicados</h2><p class="text-sm text-[#74645b]">El orden de esta lista es el orden del catálogo.</p></div><button id="logout-button" class="admin-secondary">Cerrar sesión</button></div>
+			<div class="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+				<form id="product-form" class="admin-panel grid gap-4 p-5 sm:p-6">
+					<div><p class="eyebrow">Nuevo producto</p><h2 id="form-title" class="mt-1 text-xl font-bold">Agregar al catálogo</h2></div>
+					<label class="admin-label">Nombre<input required maxlength="70" name="nombre" class="admin-input" placeholder="Torta de chocolate"></label>
+					<label class="admin-label">Categoría<select required name="categoria" class="admin-input"><option>Torta</option><option>Postre</option><option>Bocadito</option></select></label>
+					<div class="grid grid-cols-2 gap-3"><label class="admin-label">Precio (S/)<input name="precio" inputmode="decimal" class="admin-input" placeholder="65.00"></label><label class="admin-label">Fotos (hasta 6)<input id="photo-input" name="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple required class="admin-input !px-2 text-xs"></label></div>
+					<div id="photo-preview-wrap" class="hidden grid grid-cols-3 gap-2"><div id="photo-preview" class="contents"></div></div>
+					<label class="admin-label">Descripción<textarea name="descripcion" rows="3" maxlength="240" class="admin-input" placeholder="Cuéntale a tus clientes cómo es"></textarea></label>
+					<p class="text-xs leading-5 text-[#74645b]">Elige varias fotos o, desde el celular, abre la cámara. JPG, PNG o WEBP de hasta 8 MB cada una; se guardan en Cloudinary.</p>
+					<div class="flex gap-3"><button id="save-button" class="admin-submit flex-1">Publicar producto</button><button id="cancel-edit" type="button" class="admin-secondary hidden">Cancelar</button></div>
+					<p id="admin-message" role="status" class="text-sm"></p>
+				</form>
+				<div id="product-list" class="grid gap-3" aria-live="polite"></div>
+			</div>
+		</section>
+	</main>
+	<script is:inline type="module" src="/admin.js"></script>
+</BaseLayout>

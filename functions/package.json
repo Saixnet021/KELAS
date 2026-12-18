@@ -1,0 +1,14 @@
+{
+  "name": "kelas-firebase-functions",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22" },
+  "scripts": {
+    "set-pin": "node scripts/set-admin-pin.js",
+    "import-products": "node scripts/import-demo-products.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.2.0",
+    "firebase-functions": "^6.4.0"
+  }
+}
