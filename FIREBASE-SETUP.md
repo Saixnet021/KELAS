@@ -12,12 +12,12 @@ El login de `/admin` envía el PIN a una Cloud Function para validarlo. El inici
 
 1. En Firebase Console, habilita Authentication, Realtime Database, Cloud Firestore y Storage para el proyecto `toscano-f3a2c`.
 2. Instala Firebase CLI, inicia sesión con `firebase login` y confirma que `firebase use` apunta a `toscano-f3a2c`.
-3. Desde la raíz del proyecto instala las dependencias de la Function: `npm --prefix functions install`.
+3. Desde la raíz del proyecto instala las dependencias de la Function: `npm.cmd --prefix functions install`.
 4. En PowerShell, define el PIN inicial y escribe su hash en Firestore:
 
    ```powershell
    $env:ADMIN_PIN = '123456'
-   npm --prefix functions run set-pin
+   npm.cmd --prefix functions run set-pin
    Remove-Item Env:ADMIN_PIN
    ```
 
@@ -44,7 +44,7 @@ El login de `/admin` envía el PIN a una Cloud Function para validarlo. El inici
 
    Los IDs `demo-*` hacen que la importación sea repetible sin duplicar los productos; si un producto ya existe, lo conserva.
 
-8. Instala las dependencias de la web (`npm install`) y publica el sitio en Vercel. Luego abre `/admin` y entra con `123456`.
+8. Instala las dependencias de la web (`npm.cmd install`) y publica el sitio en Vercel. Luego abre `/admin` y entra con `123456`.
 
 Cloud Functions requiere que el proyecto use el plan Blaze y tenga una cuenta de facturación. Configura alertas de presupuesto en Google Cloud. Si cambias el PIN, repite el paso 4 con el nuevo valor.
 

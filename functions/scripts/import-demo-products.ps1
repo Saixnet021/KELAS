@@ -5,7 +5,7 @@ $secureSecret = Read-Host -Prompt 'Cloudinary API secret' -AsSecureString
 $secretPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureSecret)
 try {
 	$env:CLOUDINARY_API_SECRET = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($secretPointer)
-	npm --prefix functions run import-products
+	npm.cmd --prefix functions run import-products
 	if ($LASTEXITCODE -ne 0) { throw 'La importación de productos falló.' }
 }
 finally {
