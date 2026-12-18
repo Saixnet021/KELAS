@@ -1,13 +1,16 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { browserLocalPersistence, getAuth, getIdTokenResult, onAuthStateChanged, setPersistence, signInWithCustomToken, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { browserLocalPersistence, getAuth, onAuthStateChanged, setPersistence, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
 import { getDatabase, onValue, push, ref, remove, set, update } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+import { doc, getDoc, getFirestore } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { firebaseConfig } from '/firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const firestore = getFirestore(app);
 const functions = getFunctions(app, 'us-central1');
 const db = getDatabase(app);
+const ADMIN_EMAIL = 'admin@pasteleriakelas.com';
 const $ = (selector) => document.querySelector(selector);
 const loginPanel = $('#login-panel');
 const adminPanel = $('#admin-panel');
@@ -23,19 +26,19 @@ let stopProductsListener;
 const showMessage = (element, text, error = false) => { element.textContent = text; element.className = `text-sm ${error ? 'text-red-700' : 'text-emerald-800'}`; };
 const safe = (value = '') => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const productRef = (id) => ref(db, `productos/${id}`);
-const loginWithPin = httpsCallable(functions, 'verifyAdminPin');
 const cloudinarySignature = httpsCallable(functions, 'createCloudinaryUploadSignature');
 const removeCloudinaryAsset = httpsCallable(functions, 'deleteCloudinaryAsset');
+
+async function sha256Hex(text) {
+	const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+	return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
 
 await setPersistence(auth, browserLocalPersistence);
 onAuthStateChanged(auth, async (user) => {
 	if (stopProductsListener) { stopProductsListener(); stopProductsListener = undefined; }
-	let isAdmin = false;
-	if (user) {
-		try { isAdmin = (await getIdTokenResult(user)).claims.admin === true; }
-		catch { isAdmin = false; }
-		if (!isAdmin) await signOut(auth);
-	}
+	const isAdmin = user?.email === ADMIN_EMAIL;
+	if (user && !isAdmin) await signOut(auth);
 	loginPanel.classList.toggle('hidden', isAdmin);
 	adminPanel.classList.toggle('hidden', !isAdmin);
 	if (isAdmin) stopProductsListener = onValue(ref(db, 'productos'), (snapshot) => {
@@ -53,11 +56,15 @@ $('#login-form').addEventListener('submit', async (event) => {
 	button.disabled = true;
 	showMessage($('#login-message'), 'Verificando PIN…');
 	try {
-		const result = await loginWithPin({ pin });
-		await signInWithCustomToken(auth, result.data.token);
+		const panelDoc = await getDoc(doc(firestore, 'configuracion', 'panel'));
+		const { salt, pinHashWeb } = panelDoc.data() || {};
+		if (!panelDoc.exists() || typeof salt !== 'string' || typeof pinHashWeb !== 'string') throw new Error('missing-config');
+		const candidate = await sha256Hex(`${salt}:${pin}`);
+		if (candidate !== pinHashWeb) throw new Error('wrong-pin');
+		await signInWithEmailAndPassword(auth, ADMIN_EMAIL, pin);
 	} catch (error) {
-		const text = error.code === 'functions/resource-exhausted' ? 'Demasiados intentos. Espera 15 minutos.' : 'PIN incorrecto o servicio sin configurar.';
-		showMessage($('#login-message'), text, true);
+		const wrongPin = error?.message === 'wrong-pin' || ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(error?.code);
+		showMessage($('#login-message'), wrongPin ? 'PIN incorrecto.' : 'No se pudo verificar el PIN. Revisa la conexión e inténtalo de nuevo.', true);
 		pinInput.value = '';
 		pinInput.focus();
 	} finally { button.disabled = false; }

@@ -15,6 +15,6 @@ Conecta este repositorio a Vercel y usa `npm run build` como comando de construc
 
 ## Firebase y Cloudinary
 
-Antes de usar el panel, desplegar las Cloud Functions y reglas y cargar el PIN inicial y productos de ejemplo. Sigue [FIREBASE-SETUP.md](./FIREBASE-SETUP.md). El panel está en `/admin`.
+El login del panel funciona sin Cloud Functions ni plan Blaze: `/admin` compara el PIN contra el hash público de Firestore y luego inicia sesión en Firebase Auth. Revisa [FIREBASE-SETUP.md](./FIREBASE-SETUP.md) para cambiar el PIN, desplegar reglas y ver el estado de las fotos. El panel está en `/admin`.
 
-No guardes claves de Cloudinary en el repositorio. La clave y el secreto van como secretos de Firebase; el script local de importación los solicita en la terminal.
+No guardes claves de Cloudinary en el repositorio. Las fotos nuevas del panel aún dependen de las Cloud Functions de firma de Cloudinary; para subirlas sin plan Blaze, mueve la firma a un endpoint propio con las credenciales en variables de entorno.

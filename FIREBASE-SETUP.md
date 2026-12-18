@@ -1,60 +1,38 @@
-# PIN del panel y seguridad de Firebase
+# PIN del panel y seguridad
 
-**La compilación del sitio no escribe datos en Firebase.** Por eso todavía no ves los productos ni el PIN: hay que ejecutar los pasos de inicialización de abajo una vez.
+El login de `/admin` funciona **sin plan Blaze y sin Cloud Functions**:
 
-- El PIN aparecerá en **Firestore Database → `configuracion` → `panel`**. Se guarda como hash, no como el texto `123456`.
-- Los productos aparecerán en **Realtime Database → `productos` → `demo-1`, `demo-2`, ...**. No están en Firestore.
-- Cada foto del catálogo se sube a Cloudinary; la dirección y su `publicId` quedan en el registro de producto de Realtime Database.
+1. El navegador lee el documento `configuracion/panel` de Firestore (`salt`, `pinHashWeb`, `pinHash`).
+2. Calcula `SHA-256("salt:pin")` y lo compara con `pinHashWeb`.
+3. Si coincide, inicia sesión en Firebase Authentication con `admin@pasteleriakelas.com` y contraseña igual al PIN.
 
-El login de `/admin` envía el PIN a una Cloud Function para validarlo. El inicio de sesión se conserva en ese navegador hasta que se cierre sesión. La Function limita los intentos por IP y bloquea después de cinco intentos.
+La contraseña de ese usuario de Firebase Auth se actualiza junto con el PIN. Con la sesión iniciada, `database.rules.json` permite escribir en `productos`; sin sesión solo se puede leer el catálogo.
 
-## Configuración inicial
+- **PIN y hashes:** Firestore → `configuracion` → `panel`. Se guardan `salt`, `pinHash` (scrypt), `pinHashWeb` (SHA-256) y `actualizado`.
+- **Usuario administrador:** Firebase Auth → `admin@pasteleriakelas.com` (contraseña inicial `123456`).
+- **Productos:** Realtime Database → `productos` → `demo-1`, `demo-2`, …
+- **Reglas:** `firestore.rules` solo permite leer `configuracion/panel` y bloquea el resto. `database.rules.json` permite lectura pública y escritura solo al administrador autenticado.
 
-1. En Firebase Console, habilita Authentication, Realtime Database, Cloud Firestore y Storage para el proyecto `toscano-f3a2c`.
-2. Instala Firebase CLI, inicia sesión con `firebase login` y confirma que `firebase use` apunta a `toscano-f3a2c`.
-3. Desde la raíz del proyecto instala las dependencias de la Function: `npm.cmd --prefix functions install`.
-4. En PowerShell, define el PIN inicial y escribe su hash en Firestore:
+> El documento del PIN es legible desde el navegador para poder comparar el hash y el PIN es de 6 dígitos: esto es simple, pero no es una seguridad fuerte. No uses este esquema para datos sensibles.
 
-   ```powershell
-   $env:ADMIN_PIN = '123456'
-   npm.cmd --prefix functions run set-pin
-   Remove-Item Env:ADMIN_PIN
-   ```
+## Cambiar el PIN
 
-   El script usa Application Default Credentials. Autoriza previamente la cuenta propietaria con Google Cloud CLI (`gcloud auth application-default login`). El hash y su salt se guardan en `configuracion/panel`; las reglas niegan su lectura desde el navegador.
+Define `ADMIN_PIN` con seis dígitos y ejecuta el script con credenciales de Google (`gcloud auth application-default login` o `GOOGLE_APPLICATION_CREDENTIALS`):
 
-5. Rota las credenciales de Cloudinary que se compartieron en el chat. Después guarda los valores nuevos como secretos de Firebase; Firebase CLI los solicita sin incluirlos en el código:
+```powershell
+$env:ADMIN_PIN = '123456'
+npm.cmd --prefix functions run set-pin
+Remove-Item Env:ADMIN_PIN
+```
 
-   ```powershell
-   firebase functions:secrets:set CLOUDINARY_API_KEY
-   firebase functions:secrets:set CLOUDINARY_API_SECRET
-   ```
+El script actualiza `configuracion/panel` en Firestore y la contraseña del usuario `admin@pasteleriakelas.com` en Firebase Auth.
 
-6. Despliega las Functions y las reglas:
+## Desplegar reglas
 
-   ```powershell
-   firebase deploy --only functions,database,firestore:rules,storage
-   ```
+```powershell
+firebase deploy --only database,firestore:rules
+```
 
-7. Importa los productos de muestra del código a Realtime Database y sube sus fotos a Cloudinary. El script pregunta las credenciales localmente y no las escribe en el repositorio:
+## Fotos de productos
 
-   ```powershell
-   .\functions\scripts\import-demo-products.ps1
-   ```
-
-   Los IDs `demo-*` hacen que la importación sea repetible sin duplicar los productos; si un producto ya existe, lo conserva.
-
-8. Instala las dependencias de la web (`npm.cmd install`) y publica el sitio en Vercel. Luego abre `/admin` y entra con `123456`.
-
-Cloud Functions requiere que el proyecto use el plan Blaze y tenga una cuenta de facturación. Configura alertas de presupuesto en Google Cloud. Si cambias el PIN, repite el paso 4 con el nuevo valor.
-
-## Permisos aplicados
-
-- `firestore.rules` bloquea todo acceso directo de clientes a Firestore, incluida la colección que guarda el hash y los intentos.
-- `database.rules.json` deja el catálogo legible para la tienda y reserva escrituras a sesiones con el claim firmado `admin`.
-- `storage.rules` ya no interviene en las subidas del panel: las fotos se envían a Cloudinary.
-- Las Functions validan el PIN, limitan intentos por IP y firman las solicitudes de Cloudinary. El secreto de Cloudinary nunca se entrega al navegador.
-- Cada producto guarda `imagenes: [{ url, publicId }]` y mantiene `imagen` como primera foto para los datos anteriores.
-- La portada genera el catálogo desde Realtime Database en Vercel ISR con una caducidad de una hora. Los visitantes comparten el HTML en caché; después de publicar productos, el catálogo puede tardar hasta una hora en refrescarse.
-
-Firebase Realtime Database y Firestore son NoSQL: no ejecutan consultas SQL. El proyecto valida entradas, limita los intentos del PIN en servidor y escapa el texto mostrado por el panel para evitar inyección de HTML.
+Las fotos nuevas del panel todavía se firman con las Cloud Functions `createCloudinaryUploadSignature` y `deleteCloudinaryAsset` (requieren plan Blaze y los secretos `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`). Editar un producto sin subir fotos nuevas o borrar productos con imágenes de muestra funciona sin esas Functions. Para subir fotos sin plan Blaze habría que mover la firma de Cloudinary a un endpoint propio (por ejemplo, en Vercel) con las credenciales en variables de entorno.
